@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restoran Usman - Sistem Pemesanan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Animasi Background */
+        .animated-bg {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Animasi Fade In */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Animasi Bounce */
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animasi Slide */
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Animasi Pulse */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Animasi Loading */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Animasi Float */
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Transisi Smooth */
+        * {
+            transition: all 0.3s ease;
+        }
+        
+        /* Hover Effects */
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* Struk Animation */
+        .struk-print {
+            animation: printOut 1s ease-out;
+        }
+        
+        @keyframes printOut {
+            from { 
+                transform: scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            to { 
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        
+        /* Menu Filter */
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background-color: #f97316;
+            color: white;
+        }
+        
+        /* Menu Categories */
+        .category-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen animated-bg flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 bg-gradient-to-r from-orange-400 to-red-500 rounded-full mb-4 float">
+                    <i class="fas fa-utensils text-white text-4xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800">Restoran Usman</h1>
+                <p class="text-gray-600 mt-2">Sistem Pemesanan Online</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        <i class="fas fa-user mr-2"></i>Username
+                    </label>
+                    <input type="text" id="username" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                           placeholder="Masukkan username">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">
+                        <i class="fas fa-lock mr-2"></i>Password
+                    </label>
+                    <input type="password" id="password" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                           placeholder="Masukkan password">
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-gradient-to-r from-orange-400 to-red-500 text-white font-bold py-3 px-6 rounded-lg btn-primary">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Masuk
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center text-sm text-gray-600">
+                <p>Demo: username: <span class="font-semibold">admin</span>, password: <span class="font-semibold">1234</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-lg sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="p-2 bg-gradient-to-r from-orange-400 to-red-500 rounded-lg">
+                            <i class="fas fa-utensils text-white text-2xl"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800">Restoran Usman</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-600">Selamat datang, <span id="userDisplay" class="font-semibold"></span></span>
+                        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="filterMenu('all')" class="filter-btn active px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium">
+                    Semua Menu
+                </button>
+                <button onclick="filterMenu('Makanan')" class="filter-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium">
+                    Makanan
+                </button>
+                <button onclick="filterMenu('Minuman')" class="filter-btn px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-medium">
+                    Minuman
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Menu Section -->
+                <div class="lg:col-span-2">
+                    <h2 class="text-2xl font-bold mb-6 text-gray-800 slide-in">
+                        <i class="fas fa-book-open mr-2 text-orange-500"></i>Menu Kami
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="menuContainer">
+                        <!-- Menu items will be dynamically added here -->
+                    </div>
+                </div>
+                
+                <!-- Cart Section -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">
+                            <i class="fas fa-shopping-cart mr-2 text-green-500"></i>Keranjang Belanja
+                        </h3>
+                        
+                        <div id="cartItems" class="space-y-3 mb-4 max-h-96 overflow-y-auto">
+                            <p class="text-gray-500 text-center py-8">Keranjang kosong</p>
+                        </div>
+                        
+                        <div class="border-t pt-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-lg font-semibold">Total:</span>
+                                <span class="text-2xl font-bold text-orange-500" id="totalPrice">Rp 0</span>
+                            </div>
+                            
+                            <button onclick="checkout()" 
+                                    class="w-full bg-gradient-to-r from-green-400 to-green-600 text-white font-bold py-3 px-6 rounded-lg btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                                    id="checkoutBtn" disabled>
+                                <i class="fas fa-credit-card mr-2"></i>Bayar Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Struk Modal -->
+    <div id="strukModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full struk-print">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Restoran Usman</h2>
+                    <p class="text-gray-600">Jl. Kuliner No. 123, Jakarta</p>
+                    <p class="text-gray-600">Telp: 021-12345678</p>
+                    <hr class="my-4">
+                </div>
+                
+                <div id="strukContent" class="space-y-2 text-sm">
+                    <!-- Struk content will be dynamically added here -->
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-xs text-gray-500">Terima kasih atas kunjungan Anda!</p>
+                    <p class="text-xs text-gray-500" id="strukDate"></p>
+                </div>
+                
+                <div class="mt-6 flex space-x-3">
+                    <button onclick="printStruk()" 
+                            class="flex-1 bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600">
+                        <i class="fas fa-print mr-2"></i>Cetak
+                    </button>
+                    <button onclick="closeStruk()" 
+                            class="flex-1 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600">
+                        <i class="fas fa-times mr-2"></i>Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Data Menu - 20 Makanan dan 20 Minuman
+        const menuItems = [
+            // Makanan
+            { id: 1, name: "Ayam Goreng", price: 25000, img: "https://www.dapurkintamani.com/wp-content/uploads/2022/11/resep-ayam-goreng-favorit-keluarga.webp", category: "Makanan" },
+            { id: 2, name: "Nasi Goreng", price: 20000, img: "https://dcostseafood.id/wp-content/uploads/2023/04/Nasi-Goreng-Spesial.jpg", category: "Makanan" },
+            { id: 3, name: "Mie Goreng", price: 18000, img: "https://allofresh.id/blog/wp-content/uploads/2023/09/cara-membuat-mie-goreng-4-1-scaled.jpg", category: "Makanan" },
+            { id: 4, name: "Sate Ayam", price: 30000, img: "https://sultantv.co/wp-content/uploads/2024/08/hq720.jpg", category: "Makanan" },
+            { id: 5, name: "Bakso", price: 15000, img: "https://cdn.rri.co.id/berita/Bogor/o/1748152396498-istockphoto-1146015549-612x612/f43bdh1u6n9r4x7.jpeg", category: "Makanan" },
+            { id: 6, name: "Soto Ayam", price: 22000, img: "https://img-global.cpcdn.com/steps/8dfb4fdfa5f7844b/400x400cq80/photo.jpg", category: "Makanan" },
+            { id: 7, name: "Gado-Gado", price: 18000, img: "https://assets-cloudflare.segari-ops.id/recipes/gado-gado-lsbaguxy4BVZ2.jpg", category: "Makanan" },
+            { id: 8, name: "Burger", price: 25000, img: "https://staticcookist.akamaized.net/wp-content/uploads/sites/22/2021/09/beef-burger.jpg", category: "Makanan" },
+            { id: 9, name: "Pizza", price: 40000, img: "https://www.tasteofhome.com/wp-content/uploads/2018/01/Homemade-Pizza_EXPS_FT23_376_EC_120123_3.jpg", category: "Makanan" },
+            { id: 10, name: "Steak", price: 55000, img: "https://static01.nyt.com/images/2023/12/07/multimedia/LH-Flank-steak/nd-cucumber-salad-hwtv-jumbo.jpg", category: "Makanan" },
+            
+            
+            // Minuman
+            { id: 21, name: "Es Teh", price: 12000, img: "https://www.estehindonesia.com/images/banner-general.jpg", category: "Minuman" },
+            { id: 22, name: "Kopi Hitam", price: 10000, img: "https://res.cloudinary.com/dk0z4ums3/image/upload/v1594099345/attached_image/ini-manfaat-konsumsi-kopi-hitam-dan-efek-sampingnya-untuk-kesehatan.jpg", category: "Minuman" },
+            { id: 23, name: "Cappuccino", price: 15000, img: "https://kopikita.id/wp-content/uploads/2024/10/unnamed-62.jpg", category: "Minuman" },
+            { id: 24, name: "Jus Jeruk", price: 12000, img: "https://cdn.antaranews.com/cache/1200x800/2018/04/jus.jpg", category: "Minuman" },
+            { id: 25, name: "Jus Alpukat", price: 15000, img: "https://parto.id/asset/foto_produk/JUS_ALPUKAT_jpg_170912515984.jpg", category: "Minuman" },
+            { id: 26, name: "Milkshake Coklat", price: 18000, img: "https://cdn.rri.co.id/berita/Singaraja/o/1726153494197-3E5C770B-6FBB-43E3-8479-011D9D06E551/7clwsy1arhebgr6.jpeg", category: "Minuman" },
+            { id: 27, name: "Teh Tarik", price: 10000, img: "https://asset.kompas.com/crops/hsrnlGnJjSvQmAEyoV_dmwBbUi4=/120x80:1000x667/1200x800/data/photo/2023/10/18/652fcf5eb1b28.jpg", category: "Minuman" },
+            { id: 28, name: "Air Mineral", price: 5000, img: "https://mutiaragemilang.id/wp-content/uploads/2025/04/Aquaviva.webp", category: "Minuman" },
+            { id: 29, name: "Es Kopi Susu", price: 15000, img: "https://jogjavoice.com/wp-content/uploads/2025/04/kopi-susu-ultra-milk.jpeg", category: "Minuman" },
+            { id: 30, name: "Es Kelapa", price: 10000, img: "https://assets.pasundanekspres.co/main/2023/08/Untitled-120.png", category: "Minuman" },
+            { id: 34, name: "Jus Mangga", price: 13000, img: "https://radarselatan.bacakoran.co/upload/457b21d4be9c59a1c8caec5917b84271.PNG", category: "Minuman" },
+            { id: 36, name: "Es Teler", price: 15000, img: "https://topwisata.info/wp-content/uploads/2021/02/Es2BTeler2BMutiara2B252812529.jpg", category: "Minuman" },
+            { id: 37, name: "Cendol Dawet", price: 12000, img: "https://asset.kompas.com/crops/K2Tdot5QwpSxq1mswvnJqidtQGg=/0x352:751x853/1200x800/data/photo/2020/07/17/5f11041e59757.jpg", category: "Minuman" },
+           
+        ];
+        
+        // Global Variables
+        let cart = [];
+        let currentUser = '';
+        let currentFilter = 'all';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMenu();
+        });
+        
+        // Login Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation (demo only)
+            if (username === 'admin' && password === '1234') {
+                currentUser = username;
+                document.getElementById('userDisplay').textContent = username;
+                
+                // Animate transition
+                document.getElementById('loginPage').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loginPage').classList.add('hidden');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    document.getElementById('mainApp').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('mainApp').style.opacity = '1';
+                    }, 100);
+                }, 500);
+            } else {
+                showNotification('Username atau password salah!', 'error');
+            }
+        });
+        
+        // Filter Menu
+        function filterMenu(category) {
+            currentFilter = category;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderMenu();
+        }
+        
+        // Render Menu
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            container.innerHTML = '';
+            
+            const filteredItems = currentFilter === 'all' 
+                ? menuItems 
+                : menuItems.filter(item => item.category === currentFilter);
+            
+            filteredItems.forEach((item, index) => {
+                const menuCard = document.createElement('div');
+                menuCard.className = 'bg-white rounded-xl shadow-lg overflow-hidden menu-card fade-in';
+                menuCard.style.animationDelay = `${index * 0.05}s`;
+                
+                menuCard.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-semibold text-gray-800">${item.name}</h3>
+                            <span class="bg-orange-100 text-orange-600 text-xs px-2 py-1 rounded-full category-badge">${item.category}</span>
+                        </div>
+                        <p class="text-xl font-bold text-green-600 mb-3">Rp ${item.price.toLocaleString('id-ID')}</p>
+                        <button onclick="addToCart(${item.id})" 
+                                class="w-full bg-gradient-to-r from-orange-400 to-red-500 text-white py-2 px-4 rounded-lg hover:from-orange-500 hover:to-red-600">
+                            <i class="fas fa-plus mr-2"></i>Tambah ke Keranjang
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(menuCard);
+            });
+        }
+        
+        // Add to Cart
+        function addToCart(itemId) {
+            const item = menuItems.find(m => m.id === itemId);
+            const existingItem = cart.find(c => c.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            
+            updateCart();
+            showNotification(`${item.name} ditambahkan ke keranjang!`, 'success');
+        }
+        
+        // Update Cart Display
+        function updateCart() {
+            const cartContainer = document.getElementById('cartItems');
+            const totalPrice = document.getElementById('totalPrice');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Keranjang kosong</p>';
+                totalPrice.textContent = 'Rp 0';
+                checkoutBtn.disabled = true;
+                return;
+            }
+            
+            cartContainer.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'bg-gray-50 p-3 rounded-lg slide-in';
+                
+                cartItem.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-sm">${item.name}</h4>
+                            <p class="text-xs text-gray-600">Rp ${item.price.toLocaleString('id-ID')} x ${item.quantity}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" 
+                                    class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <span class="font-semibold">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" 
+                                    class="text-green-500 hover:text-green-700">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                cartContainer.appendChild(cartItem);
+                total += item.price * item.quantity;
+            });
+            
+            totalPrice.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            checkoutBtn.disabled = false;
+        }
+        
+        // Update Quantity
+        function updateQuantity(itemId, change) {
+            const item = cart.find(c => c.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(c => c.id !== itemId);
+                }
+                updateCart();
+            }
+        }
+        
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            const strukContent = document.getElementById('strukContent');
+            const strukDate = document.getElementById('strukDate');
+            
+            // Generate struk content
+            let html = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                html += `
+                    <div class="flex justify-between">
+                        <span>${item.quantity}x ${item.name}</span>
+                        <span>Rp ${subtotal.toLocaleString('id-ID')}</span>
+                    </div>
+                `;
+            });
+            
+            html += `
+                <hr class="my-2">
+                <div class="flex justify-between font-bold">
+                    <span>TOTAL</span>
+                    <span>Rp ${total.toLocaleString('id-ID')}</span>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-1">
+                    <span>Bayar</span>
+                    <span>Rp ${total.toLocaleString('id-ID')}</span>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600">
+                    <span>Kembali</span>
+                    <span>Rp 0</span>
+                </div>
+            `;
+            
+            strukContent.innerHTML = html;
+            strukDate.textContent = new Date().toLocaleString('id-ID');
+            
+            // Show modal
+            document.getElementById('strukModal').classList.remove('hidden');
+            document.getElementById('strukModal').classList.add('flex');
+            
+            // Clear cart after successful payment
+            setTimeout(() => {
+                cart = [];
+                updateCart();
+            }, 1000);
+        }
+        
+        // Close Struk
+        function closeStruk() {
+            document.getElementById('strukModal').classList.add('hidden');
+            document.getElementById('strukModal').classList.remove('flex');
+        }
+        
+        // Print Struk
+        function printStruk() {
+            window.print();
+        }
+        
+        // Logout
+        function logout() {
+            document.getElementById('mainApp').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                document.getElementById('loginPage').style.opacity = '1';
+                
+                // Reset form
+                document.getElementById('loginForm').reset();
+                cart = [];
+                updateCart();
+            }, 500);
+        }
+        
+        // Show Notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white font-semibold z-50 bounce-in ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
